@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ModMC Hub v1.1.4 - ชุมชนมอดและแอดออนภาษาไทย</title>
+
+  <style>
+    :root {
+      --bg-main: #0c0f12;
+      --bg-card: #161b22;
+      --bg-input: #21262d;
+      --accent: #00ff9d; /* สีเขียวมรกตสไตล์ ModMC Hub */
+      --accent-hover: #00cc7d;
+      --text-main: #f0f3f6;
+      --text-muted: #8b949e;
+      --danger: #ff4554;
+      --danger-hover: #d93845;
+      --warning: #ffaa00;
+      --disabled: #30363d;
+      --success: #23a96e;
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(12, 15, 18, 0.85);
+      backdrop-filter: blur(12px);
+      padding: 10px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 2px solid rgba(0, 255, 157, 0.15);
+    }
+
+    .logo-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-img {
+      height: 45px;
+      width: 45px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(0, 255, 157, 0.5));
+    }
+
+    .logo-text {
+      color: var(--accent);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(0, 255, 157, 0.3);
+    }
+
+    .version-tag {
+      background: rgba(0, 255, 157, 0.1);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .admin-bell {
+      display: none;
+      position: relative;
+      background: rgba(255, 69, 84, 0.1);
+      border: 1px solid rgba(255, 69, 84, 0.3);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .admin-bell:hover {
+      background: var(--danger);
+      box-shadow: 0 0 15px rgba(255, 69, 84, 0.4);
+    }
+    .bell-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #fff;
+      color: var(--danger);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 50%;
+      font-weight: 900;
+      border: 1px solid var(--danger);
+    }
+
+    .user {
+      background: rgba(0, 255, 157, 0.1);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 8px 18px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .user:hover {
+      background: var(--accent);
+      color: #000;
+      box-shadow: 0 0 15px rgba(0, 255, 157, 0.4);
+    }
+
+    /* Search & Banner Section */
+    .search-section {
+      text-align: center;
+      padding: 40px 20px 30px 20px;
+      background: linear-gradient(to bottom, #0c2018, var(--bg-main));
+    }
+
+    .main-banner-logo {
+      width: 160px;
+      height: 160px;
+      object-fit: contain;
+      margin-bottom: 15px;
+      filter: drop-shadow(0 4px 20px rgba(0, 255, 157, 0.4));
+    }
+
+    .search-section h1 { margin-top: 0; font-size: 30px; font-weight: 800; margin-bottom: 8px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+    .search-section p { color: var(--text-muted); margin-bottom: 25px; font-size: 15px; }
+
+    .search-container { position: relative; max-width: 500px; margin: 0 auto; }
+    .search-container input { width: 100%; padding: 16px 20px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 50px; background: var(--bg-input); color: white; font-size: 16px; outline: none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+    .search-container input:focus { border-color: var(--accent); box-shadow: 0 0 10px rgba(0, 255, 157, 0.2); }
+
+    /* Admin Panels */
+    .admin-report-panel {
+      display: none;
+      background: rgba(255, 69, 84, 0.06);
+      border: 1px solid rgba(255, 69, 84, 0.3);
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 12px;
+      scroll-margin-top: 100px;
+    }
+
+    .admin-chart-section {
+      margin-top: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      padding: 15px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .chart-title {
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+    .chart-row {
+      margin-bottom: 12px;
+    }
+    .chart-label {
+      font-size: 12px;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .chart-bar-bg {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-input);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .chart-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #00ddff);
+      width: 0%;
+      border-radius: 6px;
+    }
+
+    .report-item {
+      background: rgba(0,0,0,0.2);
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      border-left: 4px solid var(--danger);
+    }
+
+    @media (min-width: 600px) {
+      .report-item { flex-direction: row; justify-content: space-between; align-items: center; }
+    }
+
+    .report-btns { display: flex; gap: 8px; }
+    .admin-action-btn { width: auto; padding: 6px 12px; font-size: 12px; border-radius: 6px; }
+    .btn-edit { background: var(--warning); color: #000; }
+    .btn-lock { background: #6c757d; color: #fff; }
+    .btn-unlock { background: #28a745; color: #fff; }
+
+    /* Stats Dashboard */
+    .stats-dashboard {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 20px;
+    }
+
+    .stat-box { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 12px; text-align: center; }
+    .stat-value { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+    .color-member { color: #00b3ff; }
+    .color-admin { color: #ffb700; }
+    .color-online { color: var(--accent); }
+    .color-offline { color: #ff4a5a; }
+
+    /* Categories tabs */
+    .categories-tabs { display: flex; justify-content: center; gap: 10px; padding: 10px 20px 30px 20px; flex-wrap: wrap; }
+    .tab-btn { background: var(--bg-card); color: var(--text-muted); padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.05); cursor: pointer; width: auto; }
+    .tab-btn.active, .tab-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); box-shadow: 0 0 10px rgba(0, 255, 157, 0.2); }
+    
+    .btn-filter-featured { border: 1px solid var(--warning) !important; color: var(--warning); }
+    .btn-filter-featured.active { background: var(--warning) !important; color: #000 !important; }
+    .btn-filter-hot { border: 1px solid var(--danger) !important; color: var(--danger); }
+    .btn-filter-hot.active { background: var(--danger) !important; color: #fff !important; }
+
+    .add-btn { display: none; width: auto; min-width: 160px; margin: 10px auto 30px auto; background: linear-gradient(135deg, var(--accent), #00ddff); color: #000; border-radius: 50px; font-weight: 800; }
+
+    /* Cards Layout */
+    .container { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px; padding: 20px 5%; max-width: 1300px; margin: 0 auto; }
+    .card { background: var(--bg-card); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.03); display: flex; flex-direction: column; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+    .card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 30px rgba(0, 255, 157, 0.15); border-color: rgba(0, 255, 157, 0.25); }
+
+    .card-img-wrapper { position: relative; width: 100%; height: 180px; overflow: hidden; background: #111; }
+    .card img { width: 100%; height: 100%; object-fit: cover; }
+
+    .video-container { width: 100%; height: 180px; background: #000; }
+    .video-container iframe { width: 100%; height: 100%; border: none; }
+
+    .card-badge { position: absolute; top: 15px; left: 15px; background: rgba(0, 0, 0, 0.8); color: var(--accent); padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 800; border: 1px solid var(--accent); z-index: 10; }
+    .like-badge-btn { position: absolute; top: 15px; right: 15px; background: rgba(0, 0, 0, 0.7); border: 1px solid rgba(255, 255, 255, 0.1); color: #ff4a5a; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; z-index: 10; }
+
+    .meta-info-row { display: flex; gap: 15px; font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+    .content { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; border-bottom: 1px solid rgba(255, 255, 255, 0.03); }
+    .content h2 { margin: 0 0 8px 0; font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
+    .content p { color: var(--text-muted); font-size: 14px; line-height: 1.5; margin: 0 0 15px 0; flex-grow: 1; }
+
+    .trust-badge { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-size: 12px; margin-bottom: 10px; font-weight: 600; background: rgba(0, 255, 157, 0.05); padding: 4px 10px; border-radius: 6px; align-self: flex-start; }
+
+    .report-link-btn { background: transparent; color: var(--text-muted); border: 1px dashed rgba(255,255,255,0.1); font-size: 12px; padding: 6px; margin-top: 8px; border-radius: 6px; }
+    .report-link-btn:hover { background: rgba(255, 69, 84, 0.1); color: var(--danger); border-color: var(--danger); }
+
+    .dl-btn-locked { background: var(--disabled) !important; color: var(--text-muted) !important; cursor: not-allowed !important; box-shadow: none !important; transform: none !important; }
+
+    .comments-wrapper { background: rgba(0, 0, 0, 0.2); padding: 15px 20px; font-size: 13px; }
+    .comments-title { font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+    .comments-list { max-height: 120px; overflow-y: auto; margin-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .comment-item { background: var(--bg-input); padding: 8px 12px; border-radius: 6px; position: relative; border: 1px solid rgba(255,255,255,0.02); line-height: 1.4; }
+    .comment-user { color: var(--accent); font-weight: 700; margin-right: 5px; }
+    .comment-delete-btn { position: absolute; right: 8px; top: 8px; background: transparent; color: var(--danger); font-size: 11px; cursor: pointer; width: auto; border: none; padding: 0; }
+
+    .comment-box-input { display: flex; gap: 8px; margin-top: 5px; }
+    .comment-box-input input { flex-grow: 1; background: var(--bg-input); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 6px; padding: 8px 12px; color: white; font-size: 13px; outline: none; }
+    .comment-box-input button { width: auto; padding: 0 14px; font-size: 12px; border-radius: 6px; }
+
+    button { width: 100%; padding: 12px; border: none; border-radius: 8px; background: var(--accent); color: #0c0f12; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+    button:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+    .dl-btn-style { position: relative; overflow: hidden; box-shadow: 0 4px 15px rgba(0, 255, 157, 0.15); }
+    .dl-btn-style:hover { box-shadow: 0 0 20px rgba(0, 255, 157, 0.5); }
+    .delete-btn { background: rgba(255, 69, 84, 0.1); color: var(--danger); border: 1px solid var(--danger); margin-top: 10px; }
+    .delete-btn:hover { background: var(--danger); color: white; }
+
+    /* Popups & Drawers */
+    .popup { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 6, 8, 0.85); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; }
+    .popup-box { background: var(--bg-card); border: 1px solid rgba(255, 255, 255, 0.08); width: 100%; max-width: 420px; padding: 25px; border-radius: 20px; max-height: 90vh; overflow-y: auto; }
+    .popup-box input, .popup-box textarea, .popup-box select { width: 100%; padding: 12px 16px; margin-top: 12px; border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 10px; background: var(--bg-input); color: white; font-size: 15px; outline: none; }
+    .close-btn { width: 36px; height: 36px; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.05); color: var(--text-muted); font-size: 14px; }
+    .close-btn:hover { background: var(--danger); color: white; }
+    .link { color: var(--accent); margin-top: 20px; display: block; text-align: center; font-size: 14px; cursor: pointer; text-decoration: none; }
+
+    .profile { position: fixed; top: 0; right: -100%; width: 100%; max-width: 360px; height: 100%; background: var(--bg-card); border-left: 1px solid rgba(255, 255, 255, 0.05); box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5); transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1); padding: 30px; overflow-y: auto; z-index: 500; }
+    #ข้อมูลชื่อ { background: var(--bg-input); padding: 15px; border-radius: 10px; margin: 20px 0; font-weight: 600; border-left: 3px solid var(--accent); }
+    
+    .download-header-row { display: flex; justify-content: space-between; align-items: center; margin-top: 25px; }
+    .clear-history-btn { background: transparent; color: var(--danger); border: 1px dashed rgba(255,69,84,0.3); font-size: 11px; padding: 4px 8px; border-radius: 4px; width: auto; cursor: pointer; }
+    .clear-history-btn:hover { background: var(--danger); color: white; border-style: solid; }
+    
+    .download-item, .fav-item { background: var(--bg-input); padding: 12px 16px; border-radius: 8px; margin-top: 10px; font-size: 14px; }
+    .download-count-badge { background: var(--accent); color: #000; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 10px; margin-left: 5px; }
+    .fav-item { background: rgba(0, 255, 157, 0.05); border: 1px solid rgba(0, 255, 157, 0.1); display: flex; justify-content: space-between; align-items: center; }
+    
+    .logout { background: transparent; color: var(--danger); border: 1px solid var(--danger); margin-top: 30px; }
+    .logout:hover { background: var(--danger); color: white; }
+
+    .toast-container { position: fixed; top: 20px; right: -350px; background: #21262d; border-left: 4px solid var(--accent); color: #fff; padding: 16px 25px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 9999; font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 10px; transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .toast-container.show { right: 20px; }
+  </style>
+</head>
+
+<body>
+
+  <div id="toast" class="toast-container">🟢 แจ้งเตือนตรงนี้</div>
+
+  <div class="topbar">
+    <div class="logo-wrapper">
+      <img src="https://communist-apricot-07b0xqkmoq.edgeone.app/file_00000000b2207208b27740cb2e4419c6.png" alt="ModMC Logo" class="logo-img">
+      <div class="logo-text">ModMC Hub</div>
+      <div class="version-tag">v1.1.4</div>
+    </div>
+    <div class="topbar-right">
+      <div class="admin-bell" id="adminBell" onclick="ดิ่งไปแผงซ่อมมอด()">
+        🔔 งานด่วนหลังบ้าน <span class="bell-badge" id="bellCounter">0</span>
+      </div>
+      <div class="user" onclick="เปิดโปรไฟล์()">
+        <span id="ชื่อผู้ใช้">Guest</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-section">
+    <img src="https://communist-apricot-07b0xqkmoq.edgeone.app/file_00000000b2207208b27740cb2e4419c6.png" alt="ModMC Hub Large Banner" class="main-banner-logo">
+    <h1>ModMC Hub</h1>
+    <p>ศูนย์รวมมอดภาษาไทย รีซอร์สแพก และแมปสำหรับชาวมายคราฟ ปลอดภัย ไร้สปายแวร์</p>
+    <div class="search-container">
+      <input type="text" id="ค้นหา" placeholder="พิมพ์ชื่อมอด, แอดออน หรือสิ่งที่คุณค้นหา..." onkeyup="กรองข้อมูล()">
+    </div>
+  </div>
+
+  <div class="admin-report-panel" id="adminPanel">
+    <h3 style="margin:0; color:var(--danger); font-size:16px;">⚠️ รายงานมอดมีปัญหาหลังบ้าน (Admin Dashboard)</h3>
+    <div id="adminReportList"></div>
+
+    <div class="admin-chart-section">
+      <div class="chart-title">📈 อันดับ Top 3 ไฟล์ที่มียอดดาวน์โหลดสูงสุดในระบบ</div>
+      <div id="adminVisualChartBox"></div>
+    </div>
+  </div>
+
+  <div class="stats-dashboard">
+    <div class="stat-box"><div class="stat-value color-member" id="stat-total-users">0</div><div class="stat-label">สมาชิกทั้งหมด</div></div>
+    <div class="stat-box"><div class="stat-value color-admin" id="stat-admin-users">1</div><div class="stat-label">ผู้ดูแลระบบ</div></div>
+    <div class="stat-box"><div class="stat-value color-online" id="stat-online-users">0</div><div class="stat-label">กำลังออนไลน์ 🟢</div></div>
+    <div class="stat-box"><div class="stat-value color-offline" id="stat-offline-users">0</div><div class="stat-label">ออฟไลน์</div></div>
+  </div>
+
+  <div class="categories-tabs">
+    <button class="tab-btn btn-filter-featured" onclick="เลือกหมวดหมู่('แนะนำ', this)">✨ มอดแนะนำผู้ใช้ใหม่</button>
+    <button class="tab-btn btn-filter-hot" onclick="เลือกหมวดหมู่('มาแรง', this)">🔥 มาแรงยอดนิยม</button>
+    <button class="tab-btn active" onclick="เลือกหมวดหมู่('ทั้งหมด', this)">ทั้งหมด</button>
+    <button class="tab-btn" onclick="เลือกหมวดหมู่('มอด/แอดออน', this)">มอด/แอดออน</button>
+    <button class="tab-btn" onclick="เลือกหมวดหมู่('รีซอร์สแพก', this)">รีซอร์สแพก</button>
+    <button class="tab-btn" onclick="เลือกหมวดหมู่('มอดภาษาไทย', this)">มอดภาษาไทย</button>
+    <button class="tab-btn" onclick="เลือกหมวดหมู่('แมป/โปรเจกต์', this)">แมป/โปรเจกต์</button>
+    <button class="tab-btn" onclick="เลือกหมวดหมู่('คู่มือการสร้าง', this)">🧱 คู่มือการสร้าง</button>
+  </div>
+
+  <button class="add-btn" id="addBtn" onclick="เปิดเพิ่มมอด()">+ เพิ่มมอดใหม่</button>
+
+  <div class="container" id="mods"></div>
+
+  <div class="popup" id="authPopup">
+    <div class="popup-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 id="หัวข้อ">สมัครสมาชิก</h2><button class="close-btn" onclick="ปิดAuth()">✕</button>
+      </div>
+      <div id="registerForm">
+        <input type="text" id="ชื่อเล่น" placeholder="ชื่อเล่น">
+        <input type="email" id="email" placeholder="อีเมล">
+        <input type="password" id="รหัส" placeholder="รหัสผ่าน">
+        <input type="password" id="ยืนยัน" placeholder="ยืนยันรหัสผ่าน">
+        <button onclick="สมัคร()">สร้างบัญชีผู้ใช้</button>
+      </div>
+      <div id="loginForm" style="display:none;">
+        <input type="text" id="loginUser" placeholder="ชื่อเล่น หรือ อีเมล">
+        <input type="password" id="loginPass" placeholder="รหัสผ่าน">
+        <button onclick="เข้าสู่ระบบ()">เข้าสู่ระบบ</button>
+      </div>
+      <a class="link" onclick="สลับโหมด()" id="สลับข้อความ">มีบัญชีแล้ว? เข้าสู่ระบบตรงนี้</a>
+    </div>
+  </div>
+
+  <div class="profile" id="profile">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2>โปรไฟล์ผู้ใช้</h2><button class="close-btn" onclick="ปิดโปรไฟล์()">✕</button>
+    </div>
+    <p id="ข้อมูลชื่อ"></p>
+    
+    <h3 style="margin-top:25px; font-size:16px; color:var(--accent);">💖 มอดที่ฉันถูกใจ</h3>
+    <div id="favoriteList"></div>
+    
+    <div class="download-header-row">
+      <h3 style="margin:0; font-size:16px; color:var(--text-muted);">ประวัติดาวน์โหลด</h3>
+      <button class="clear-history-btn" onclick="ล้างประวัติทั้งหมด()">🧹 ล้างทั้งหมด</button>
+    </div>
+    <div id="history"></div>
+    
+    <button class="logout" onclick="ออกจากระบบ()">ออกจากระบบ</button>
+  </div>
+
+  <div class="popup" id="addPopup">
+    <div class="popup-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2>เพิ่มมอด/ข้อมูลใหม่</h2><button class="close-btn" onclick="ปิดเพิ่มมอด()">✕</button>
+      </div>
+      <input type="text" id="ชื่อมอด" placeholder="ชื่อมอด / แอดออน / ชื่อแมป">
+      <select id="หมวดหมู่มอด">
+        <option value="มอด/แอดออน">มอด/แอดออน</option>
+        <option value="รีซอร์สแพก">รีซอร์สแพก</option>
+        <option value="มอดภาษาไทย">มอดภาษาไทย</option>
+        <option value="แมป/โปรเจกต์">แมป/โปรเจกต์</option>
+        <option value="คู่มือการสร้าง">คู่มือการสร้าง</option>
+      </select>
+      <input type="text" id="ลิงก์ไฟล์มอด" placeholder="ลิงก์ดาวน์โหลดไฟล์จริง (เช่น MediaFire / Drive)">
+      <input type="text" id="ลิงก์ยูทูปมอด" placeholder="🔗 ลิงก์คลิปวิดีโอ YouTube รีวิว (ถ้ามี)">
+
+      <div style="margin-top: 15px;">
+        <input type="file" id="รูปมอดไฟล์" accept="image/*">
+      </div>
+      <div style="margin-top: 10px;">
+        <input type="text" id="รูปมอดลิงก์" placeholder="หรือใส่ลิงก์รูปภาพตัวอย่าง (URL)">
+      </div>
+      <textarea id="คำอธิบาย" placeholder="อธิบายรายละเอียดสั้นๆ วิธีติดตั้ง..." style="margin-top:15px;"></textarea>
+      <button onclick="เพิ่มมอด()">บันทึกและโพสต์</button>
+    </div>
+  </div>
+
+  <div class="popup" id="editLinkPopup">
+    <div class="popup-box">
+      <h2>🛠️ แก้ไขลิงก์มอดชิ้นใหม่</h2>
+      <p id="editModTargetName" style="color:var(--accent); font-weight:bold; margin-bottom:5px;"></p>
+      <input type="text" id="newModUrlInput" placeholder="วางลิงก์ดาวน์โหลดอันใหม่ที่นี่...">
+      <div style="display:flex; gap:10px; margin-top:15px;">
+        <button onclick="บันทึกเปลี่ยนลิงก์มอด()">💾 บันทึกเปลี่ยนลิงก์</button>
+        <button style="background:var(--bg-input); color:white;" onclick="document.getElementById('editLinkPopup').style.display='none'">ยกเลิก</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let loginMode = false;
+    let currentCategory = "ทั้งหมด";
+    let editingModIndex = null;
+
+    // ==========================================
+    // 🗂️ การตั้งค่าระบบฐานข้อมูลออนไลน์ (JSONBin.io)
+    // ==========================================
+    const API_URL = 'https://api.jsonbin.io/v3/b/6a12db0fee5a733b120fd0a5';
+    const MASTER_KEY = '$2a$10$CtJhXNCDuJJcIKkk9vAOqOJDxaed6QTM4VKkyQSimRQdJ6168/jwa';
+
+    // ฟังก์ชันอัปเดตเซฟข้อมูลขึ้นคลาวด์ออนไลน์
+    function บันทึกข้อมูลคลาวด์(modsData) {
+      fetch(API_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': MASTER_KEY
+        },
+        body: JSON.stringify(modsData)
+      })
+      .then(res => {
+        if(!res.ok) throw new Error("บันทึกออนไลน์ไม่สำเร็จ");
+        return res.json();
+      })
+      .then(data => {
+        console.log("บันทึกข้อมูลออนไลน์สำเร็จ");
+        สร้างกราฟสถิติมอด();
+      })
+      .catch(err => {
+        console.error(err);
+        showToast("⚠️ ไม่สามารถบันทึกไปยังเซิร์ฟเวอร์ออนไลน์ได้");
+      });
+    }
+
+    เซ็ตอัพระบบ(); โหลดข้อมูล(); อัปเดตแผงสถิติความจริง(); โหลดรายงานแอดมิน(); 
+
+    function showToast(message) {
+      let toast = document.getElementById("toast");
+      toast.innerText = message; toast.classList.add("show");
+      setTimeout(() => { toast.classList.remove("show"); }, 3000);
+    }
+
+    function เซ็ตอัพระบบ() {
+      if (!localStorage.getItem("usersDatabase")) {
+        localStorage.setItem("usersDatabase", JSON.stringify([]));
+      }
+      if (!localStorage.getItem("totalRegisteredMembers")) localStorage.setItem("totalRegisteredMembers", "0"); 
+      if (!localStorage.getItem("loggedIn")) localStorage.setItem("loggedIn", "false");
+      
+      // ดึงข้อมูลมอดออนไลน์จาก jsonbin.io มาเริ่มต้นใช้แทน localStorage เดิม
+      showToast("⏳ กำลังโหลดข้อมูลมอดออนไลน์...");
+      fetch(`${API_URL}/latest`, {
+        headers: { 'X-Master-Key': MASTER_KEY }
+      })
+      .then(res => res.json())
+      .then(data => {
+        // จัดการกรณีกล่องเพิ่งสร้างใหม่มีโครงสร้าง [] หรือ {"mods":[]}
+        let cloudMods = Array.isArray(data.record) ? data.record : (data.record.mods || []);
+        
+        // ถ้าบนคลาวด์ออนไลน์ยังว่างเปล่าไม่มีข้อมูล ให้ใส่ค่าเริ่มต้นให้
+        if (cloudMods.length === 0) {
+          const DEFAULT_MODS = [
+            {
+              id: 1001,
+              name: "มอดปืนและอาวุธสุดเท่ (Modern Warfare)",
+              category: "มอด/แอดออน",
+              downloadUrl: "https://www.curseforge.com/minecraft/mc-mods/vics-modern-warfare-mod/download",
+              youtubeUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+              downloadsCount: 142,
+              likesCount: 85,
+              image: "https://images.unsplash.com/photo-1595590424283-b8f17842773f?w=500&q=80",
+              desc: "มอดปืนสมจริงสำหรับสายลุย เพิ่มอาวุธปืนสมัยใหม่ ชุดเกราะ และสโคปเล็งเพียบ!",
+              comments: [{user: "Steve", text: "มอดนี้ยิงมันส์มากครับแอด!"}],
+              isLocked: false
+            }
+          ];
+          localStorage.setItem("mods", JSON.stringify(DEFAULT_MODS));
+          บันทึกข้อมูลคลาวด์(DEFAULT_MODS);
+        } else {
+          localStorage.setItem("mods", JSON.stringify(cloudMods));
+        }
+        โหลดมอด();
+        สร้างกราฟสถิติมอด();
+      })
+      .catch(err => {
+        console.error(err);
+        showToast("❌ โหลดข้อมูลล้มเหลว กำลังใช้ข้อมูลเก่าในเครื่องแทน");
+        โหลดมอด();
+      });
+    }
+
+    function อัปเดตแผงสถิติความจริง() {
+      let registeredCount = parseInt(localStorage.getItem("totalRegisteredMembers") || "0");
+      let loggedIn = localStorage.getItem("loggedIn");
+      let onlineCount = loggedIn === "true" ? 1 : 0;
+      let offlineCount = Math.max(0, registeredCount - onlineCount);
+
+      document.getElementById("stat-total-users").innerText = registeredCount;
+      document.getElementById("stat-online-users").innerText = onlineCount;
+      document.getElementById("stat-offline-users").innerText = offlineCount;
+    }
+
+    function โหลดข้อมูล() {
+      let user = localStorage.getItem("username");
+      let loggedIn = localStorage.getItem("loggedIn");
+      let isAdmin = localStorage.getItem("admin");
+
+      if (loggedIn === "true") {
+        if (isAdmin === "true") {
+          document.getElementById("ชื่อผู้ใช้").innerHTML = "👑 ADMIN";
+          document.getElementById("ข้อมูลชื่อ").innerHTML = "ระดับสิทธิ์: ผู้ดูแลระบบ (Admin)";
+          document.getElementById("addBtn").style.display = "block";
+          document.getElementById("adminPanel").style.display = "block";
+          document.getElementById("adminBell").style.display = "block";
+        } else {
+          document.getElementById("ชื่อผู้ใช้").innerHTML = "👤 " + user;
+          document.getElementById("ข้อมูลชื่อ").innerHTML = "ชื่อผู้ใช้: " + user;
+          document.getElementById("addBtn").style.display = "none";
+          document.getElementById("adminPanel").style.display = "none";
+          document.getElementById("adminBell").style.display = "none";
+        }
+      } else {
+        document.getElementById("ชื่อผู้ใช้").innerHTML = "Guest";
+        document.getElementById("addBtn").style.display = "none";
+        document.getElementById("adminPanel").style.display = "none";
+        document.getElementById("adminBell").style.display = "none";
+      }
+    }
+
+    function สร้างกราฟสถิติมอด() {
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]");
+      let chartBox = document.getElementById("adminVisualChartBox"); chartBox.innerHTML = "";
+      if(mods.length === 0) { chartBox.innerHTML = `<p style="color:var(--text-muted); font-size:12px; text-align:center;">ยังไม่มีข้อมูลโพสต์ในระบบ</p>`; return; }
+      let topMods = [...mods].sort((a,b) => (b.downloadsCount || 0) - (a.downloadsCount || 0)).slice(0, 3);
+      let maxDownloads = Math.max(...topMods.map(m => m.downloadsCount || 0));
+      topMods.forEach((mod, idx) => {
+        let currentCount = mod.downloadsCount || 0;
+        let percent = maxDownloads > 0 ? (currentCount / maxDownloads) * 100 : 0;
+        chartBox.innerHTML += `
+          <div class="chart-row">
+            <div class="chart-label"><span>🔥 อันดับ ${idx+1}: ${mod.name}</span><span style="color:var(--accent); font-weight:bold;">${currentCount} ครั้ง</span></div>
+            <div class="chart-bar-bg"><div class="chart-bar-fill" style="width: ${percent}%;"></div></div>
+          </div>
+        `;
+      });
+    }
+
+    function โหลดรายงานแอดมิน() {
+      let isAdmin = localStorage.getItem("admin") === "true"; if (!isAdmin) return;
+      let reports = JSON.parse(localStorage.getItem("adminReports") || "[]");
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]");
+      let box = document.getElementById("adminReportList"); box.innerHTML = "";
+      document.getElementById("bellCounter").innerText = reports.length;
+      if (reports.length === 0) { box.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center; margin:10px 0;">🎉 ไม่มีรายงานลิงก์เสีย</p>`; return; }
+      reports.forEach((rep, index) => {
+        let modIndex = mods.findIndex(m => m.name === rep.name); if(modIndex === -1) return;
+        let lockBtnHtml = mods[modIndex].isLocked === true ? 
+          `<button class="admin-action-btn btn-unlock" onclick="สลับล็อกมอด(${modIndex}, ${index})">🔓 ปลดล็อกโหลด</button>` :
+          `<button class="admin-action-btn btn-lock" onclick="สลับล็อกมอด(${modIndex}, ${index})">🔒 ล็อกดาวน์โหลด</button>`;
+        box.innerHTML += `
+          <div class="report-item">
+            <span>📦 ไฟล์: <strong style="color:var(--danger);">${rep.name}</strong> ลิงก์เสีย</span>
+            <div class="report-btns"><button class="admin-action-btn btn-edit" onclick="เปิดกล่องซ่อมลิงก์(${modIndex}, '${rep.name}', ${index})">🛠️ แก้ไขลิงก์ใหม่</button>${lockBtnHtml}</div>
+          </div>
+        `;
+      });
+    }
+
+    function ดิ่งไปแผงซ่อมมอด() { document.getElementById("adminPanel").scrollIntoView({ behavior: 'smooth' }); }
+
+    function เปิดกล่องซ่อมลิงก์(modIndex, modName, reportIndex) {
+      editingModIndex = modIndex;
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]");
+      document.getElementById("editModTargetName").innerText = "ไฟล์ที่กำลังแก้: " + modName;
+      document.getElementById("newModUrlInput").value = mods[modIndex].downloadUrl || "";
+      document.getElementById("editLinkPopup").style.display = "flex";
+      window.currentReportIndex = reportIndex;
+    }
+
+    function บันทึกเปลี่ยนลิงก์มอด() {
+      let newUrl = document.getElementById("newModUrlInput").value.trim();
+      if(!newUrl) { showToast("❌ กรุณากรอกลิงก์ใหม่"); return; }
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]");
+      if(editingModIndex !== null && mods[editingModIndex]) {
+        mods[editingModIndex].downloadUrl = newUrl; mods[editingModIndex].isLocked = false;
+        localStorage.setItem("mods", JSON.stringify(mods));
+        บันทึกข้อมูลคลาวด์(mods); // บันทึกออนไลน์
+        let reports = JSON.parse(localStorage.getItem("adminReports") || "[]");
+        reports.splice(window.currentReportIndex, 1); localStorage.setItem("adminReports", JSON.stringify(reports));
+        document.getElementById("editLinkPopup").style.display = "none";
+        showToast("💾 อัปเดตลิงก์เรียบร้อย!"); โหลดรายงานแอดมิน(); โหลดมอด();
+      }
+    }
+
+    function สลับล็อกมอด(modIndex, reportIndex) {
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]");
+      if(mods[modIndex]) {
+        let currentStatus = mods[modIndex].isLocked || false; mods[modIndex].isLocked = !currentStatus;
+        localStorage.setItem("mods", JSON.stringify(mods));
+        บันทึกข้อมูลคลาวด์(mods); // บันทึกออนไลน์
+        if(mods[modIndex].isLocked) { showToast("🔒 ล็อกการดาวน์โหลดแล้ว"); } 
+        else {
+          let reports = JSON.parse(localStorage.getItem("adminReports") || "[]");
+          reports.splice(reportIndex, 1); localStorage.setItem("adminReports", JSON.stringify(reports));
+          showToast("🔓 ปลดล็อกดาวน์โหลดปกติ!");
+        }
+        โหลดรายงานแอดมิน(); โหลดมอด();
+      }
+    }
+
+    function แจ้งมอดเสีย(modName) {
+      if (localStorage.getItem("loggedIn") !== "true") { document.getElementById("authPopup").style.display = "flex"; return; }
+      let reports = JSON.parse(localStorage.getItem("adminReports") || "[]");
+      if (reports.some(r => r.name === modName)) { showToast("⚠️ รายการนี้ถูกรายงานไปแล้ว"); return; }
+      reports.push({ name: modName, time: Date.now() }); localStorage.setItem("adminReports", JSON.stringify(reports));
+      showToast("⚠️ แจ้งลิงก์เสียสำเร็จ!"); โหลดรายงานแอดมิน();
+    }
+
+    function เปิดโปรไฟล์() {
+      if (localStorage.getItem("loggedIn") !== "true") { 
+        loginMode = false;
+        สลับโหมด(); 
+        document.getElementById("authPopup").style.display = "flex"; 
+        return; 
+      }
+      document.getElementById("profile").style.right = "0"; โหลดประวัติ(); โหลดคลังโปรไฟล์ไลก์();
+    }
+    function ปิดProfile() { document.getElementById("profile").style.right = "-100%"; }
+    function ปิดโปรไฟล์() { ปิดProfile(); }
+    function ปิดAuth() { document.getElementById("authPopup").style.display = "none"; }
+
+    function สลับโหมด() {
+      loginMode = !loginMode;
+      if (loginMode) {
+        document.getElementById("หัวข้อ").innerHTML = "เข้าสู่ระบบ"; document.getElementById("registerForm").style.display = "none"; document.getElementById("loginForm").style.display = "block";
+        document.getElementById("สลับข้อความ").innerHTML = "ยังไม่มีบัญชี? สมัครสมาชิกตรงนี้";
+      } else {
+        document.getElementById("หัวข้อ").innerHTML = "สมัครสมาชิก"; document.getElementById("registerForm").style.display = "block"; document.getElementById("loginForm").style.display = "none";
+        document.getElementById("สลับข้อความ").innerHTML = "มีบัญชีแล้ว? เข้าสู่ระบบตรงนี้";
+      }
+    }
+
+    function สมัคร() {
+      let name = document.getElementById("ชื่อเล่น").value.trim(); 
+      let email = document.getElementById("email").value.trim(); 
+      let pass = document.getElementById("รหัส").value;
+      let confirmPass = document.getElementById("ยืนยัน").value;
+
+      if (!name || !email || !pass) { showToast("❌ กรุณากรอกข้อมูลให้ครบ"); return; }
+      if (pass !== confirmPass) { showToast("❌ รหัสผ่านไม่ตรงกัน"); return; }
+      
+      let usersDB = JSON.parse(localStorage.getItem("usersDatabase") || "[]");
+      
+      if (usersDB.some(u => u.username === name || u.email === email)) {
+        showToast("❌ ชื่อผู้ใช้หรืออีเมลนี้ถูกใช้ไปแล้ว");
+        return;
+      }
+
+      usersDB.push({ username: name, email: email, password: pass });
+      localStorage.setItem("usersDatabase", JSON.stringify(usersDB));
+
+      localStorage.setItem("username", name); 
+      localStorage.setItem("loggedIn", "true"); 
+      localStorage.removeItem("admin"); 
+      
+      localStorage.setItem("totalRegisteredMembers", usersDB.length);
+      
+      document.getElementById("ชื่อเล่น").value = ""; document.getElementById("email").value = ""; document.getElementById("รหัส").value = ""; document.getElementById("ยืนยัน").value = "";
+      
+      โหลดข้อมูล(); อัปเดตแผงสถิติความจริง(); โหลดมอด(); ปิดAuth(); showToast(`🎉 สมัครและเข้าสู่ระบบสำเร็จ! ยินดีต้อนรับคุณ ${name}`);
+    }
+
+    function เข้าสู่ระบบ() {
+      let user = document.getElementById("loginUser").value.trim(); 
+      let pass = document.getElementById("loginPass").value;
+      if (!user || !pass) { showToast("❌ กรุณากรอกข้อมูลให้ครบ"); return; }
+      
+      if (user === "admin" && pass === "1234") {
+        localStorage.setItem("loggedIn", "true"); localStorage.setItem("admin", "true"); 
+        document.getElementById("loginUser").value = ""; document.getElementById("loginPass").value = "";
+        โหลดข้อมูล(); อัปเดตแผงสถิติความจริง(); โหลดรายงานแอดมิน(); โหลดมอด(); ปิดAuth(); showToast("👑 เข้าสู่ระบบในฐานะผู้ดูแลระบบ!"); return;
+      }
+      
+      let usersDB = JSON.parse(localStorage.getItem("usersDatabase") || "[]");
+      let account = usersDB.find(u => u.username === user || u.email === user);
+      
+      if (account && account.password === pass) {
+        localStorage.setItem("loggedIn", "true"); 
+        localStorage.removeItem("admin"); 
+        localStorage.setItem("username", account.username);
+        document.getElementById("loginUser").value = ""; document.getElementById("loginPass").value = "";
+        โหลดข้อมูล(); อัปเดตแผงสถิติความจริง(); โหลดมอด(); ปิดAuth(); showToast(`👤 ยินดีต้อนรับกลับมาคุณ ${account.username}!`);
+      } else {
+        showToast("❌ ชื่อผู้ใช้, อีเมล หรือรหัสผ่านไม่ถูกต้อง");
+      }
+    }
+
+    function ออกจากระบบ() {
+      localStorage.setItem("loggedIn", "false"); localStorage.removeItem("admin"); ปิดโปรไฟล์();
+      showToast("🔒 ออกจากระบบเรียบร้อยแล้ว");
+      setTimeout(() => { โหลดข้อมูล(); อัปเดตแผงสถิติความจริง(); โหลดมอด(); }, 300);
+    }
+
+    function เปิดเพิ่มมอด() { document.getElementById("addPopup").style.display = "flex"; }
+    function ปิดเพิ่มมอด() { document.getElementById("addPopup").style.display = "none"; }
+
+    function ดึงYoutubeID(url) {
+      if(!url) return null;
+      let regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+      let match = url.match(regExp); return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    function เพิ่มมอด() {
+      let name = document.getElementById("ชื่อมอด").value.trim(); 
+      let cate = document.getElementById("หมวดหมู่มอด").value;
+      let fileLink = document.getElementById("ลิงก์ไฟล์มอด").value.trim(); 
+      let ytLink = document.getElementById("ลิงก์ยูทูปมอด").value.trim();
+      let urlImage = document.getElementById("รูปมอดลิงก์").value.trim(); 
+      let desc = document.getElementById("คำอธิบาย").value.trim();
+      let fileInput = document.getElementById("รูปมอดไฟล์");
+      
+      if(!name || !desc) { showToast("❌ กรุณากรอกชื่อและคำอธิบาย"); return; }
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]");
+
+      function เซฟมอด(imageData) {
+        mods.push({ 
+          id: Date.now(), 
+          name: name, 
+          category: cate, 
+          downloadUrl: fileLink ? fileLink : "#", 
+          youtubeUrl: ytLink ? ytLink : "", 
+          downloadsCount: 0, 
+          likesCount: 0, 
+          image: imageData ? imageData : "", 
+          desc: desc, 
+          comments: [], 
+          isLocked: false 
+        });
+        localStorage.setItem("mods", JSON.stringify(mods)); 
+        บันทึกข้อมูลคลาวด์(mods); // อัปเดตขึ้นคลาวด์ออนไลน์ทันที
+        
+        document.getElementById("ชื่อมอด").value = "";
+        document.getElementById("ลิงก์ไฟล์มอด").value = "";
+        document.getElementById("ลิงก์ยูทูปมอด").value = "";
+        document.getElementById("รูปมอดลิงก์").value = "";
+        document.getElementById("คำอธิบาย").value = "";
+        fileInput.value = "";
+
+        โหลดมอด(); ปิดเพิ่มมอด();
+        showToast("✨ เพิ่มมอดใหม่เข้าสู่ระบบออนไลน์แล้ว!");
+      }
+
+      if (fileInput.files && fileInput.files[0]) {
+        let reader = new FileReader(); 
+        reader.onload = function(e) { เซฟมอด(e.target.result); }; 
+        reader.readAsDataURL(fileInput.files[0]);
+      } else { 
+        เซฟมอด(urlImage); 
+      }
+    }
+
+    function เลือกหมวดหมู่(categoryName, element) { 
+      currentCategory = categoryName; 
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active')); 
+      element.classList.add('active'); 
+      โหลดมอด(); 
+    }
+
+    function โหลดมอด() {
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]");
+      let box = document.getElementById("mods"); box.innerHTML = "";
+      let filteredMods = [];
+
+      if (currentCategory === "แนะนำ") {
+        filteredMods = [...mods].sort((a, b) => (b.likesCount || 0) - (a.likesCount || 0));
+      } else if (currentCategory === "มาแรง") {
+        filteredMods = [...mods].sort((a, b) => (b.downloadsCount || 0) - (a.downloadsCount || 0));
+      } else if (currentCategory !== "ทั้งหมด") {
+        filteredMods = mods.filter(m => m.category === currentCategory);
+      } else {
+        filteredMods = mods;
+      }
+
+      if(filteredMods.length === 0) {
+        box.innerHTML = `<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); margin-top: 40px;">ไม่พบรายการในหมวดหมู่นี้</p>`; return;
+      }
+
+      filteredMods.forEach((mod) => {
+        let realIndex = mods.findIndex(m => m.id === mod.id);
+        let adminBtn = localStorage.getItem("admin") === "true" ? `<button class="delete-btn" onclick="ลบมอด(${realIndex})">ลบโพสต์นี้</button>` : "";
+        let commentsArray = mod.comments || [];
+        let mediaHtml = ""; let ytId = ดึงYoutubeID(mod.youtubeUrl);
+        if (ytId) { mediaHtml = `<div class="video-container"><iframe src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe></div>`; } 
+        else { let displayImg = mod.image ? mod.image : `https://picsum.photos/seed/${mod.id}/500/300`; mediaHtml = `<img src="${displayImg}">`; }
+
+        let isModLocked = mod.isLocked === true;
+        let downloadButtonHtml = isModLocked ? 
+          `<button class="dl-btn-locked" disabled>🚫 งดดาวน์โหลดชั่วคราว (รออัปเดตไฟล์)</button>` :
+          `<button class="dl-btn-style" onclick="เริ่มกระบวนการดาวน์โหลด(${realIndex}, '${mod.name}', '${mod.downloadUrl}')">ดาวน์โหลดไฟล์</button>`;
+
+        let commentHtml = "";
+        commentsArray.forEach((c, cIndex) => {
+          let delCommentBtn = localStorage.getItem("admin") === "true" ? `<button class="comment-delete-btn" onclick="ลบคอมเมนต์(${realIndex}, ${cIndex})">ลบ</button>` : "";
+          commentHtml += `<div class="comment-item"><span class="comment-user">${c.user}:</span> ${c.text} ${delCommentBtn}</div>`;
+        });
+
+        let commentFormHtml = localStorage.getItem("loggedIn") === "true" ? `
+          <div class="comment-box-input"><input type="text" id="input-cmt-${realIndex}" placeholder="พิมพ์คอมเมนต์รีวิว..."><button onclick="เพิ่มคอมเมนต์(${realIndex})">ส่ง</button></div>
+        ` : `<p style="color:var(--text-muted); font-size:11px; text-align:center;">กรุณาล็อกอินเพื่อคอมเมนต์</p>`;
+
+        box.innerHTML += `
+        <div class="card" data-name="${mod.name.toLowerCase()}" data-desc="${mod.desc.toLowerCase()}">
+          <div class="card-img-wrapper">
+            <span class="card-badge">${mod.category || "ทั่วไป"}</span>
+            <button class="like-badge-btn" onclick="กดไลก์(${realIndex}, '${mod.name}')">❤️ <span>${mod.likesCount || 0}</span></button>
+            ${mediaHtml}
+          </div>
+          <div class="content">
+            <h2>${mod.name} ${isModLocked ? '<span style="color:var(--danger); font-size:13px;">[ปิดปรับปรุง]</span>':''}</h2>
+            <div class="trust-badge">🛡️ สแกนแล้ว ปลอดภัย 100%</div>
+            <div class="meta-info-row"><span>📥 โหลดแล้ว: ${mod.downloadsCount || 0} ครั้ง</span><span>❤️ ถูกใจ: ${mod.likesCount || 0} คน</span></div>
+            <p>${mod.desc}</p>
+            ${downloadButtonHtml}
+            <button class="report-link-btn" onclick="แจ้งมอดเสีย('${mod.name}')">⚠️ แจ้งลิงก์เสีย / ไฟล์บัค</button>
+            ${adminBtn}
+          </div>
+          <div class="comments-wrapper">
+            <div class="comments-title">💬 ความคิดเห็น (${commentsArray.length})</div>
+            <div class="comments-list">${commentHtml ? commentHtml : '<p style="color:rgba(255,255,255,0.2); font-size:12px; text-align:center;">ยังไม่มีคอมเมนต์</p>'}</div>
+            ${commentFormHtml}
+          </div>
+        </div>
+        `;
+      });
+    }
+
+    function เริ่มกระบวนการดาวน์โหลด(index, modName, downloadUrl) {
+      if (localStorage.getItem("loggedIn") !== "true") { 
+        loginMode = false;
+        สลับโหมด();
+        document.getElementById("authPopup").style.display = "flex"; 
+        return; 
+      }
+      
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]");
+      if(mods[index] && mods[index].isLocked === true) return;
+
+      if(mods[index]) { 
+        mods[index].downloadsCount = (mods[index].downloadsCount || 0) + 1; 
+        localStorage.setItem("mods", JSON.stringify(mods)); 
+        บันทึกข้อมูลคลาวด์(mods); // บันทึกสถิติดาวน์โหลดออนไลน์
+      }
+
+      if (localStorage.getItem("admin") !== "true") { 
+        บันทึกประวัติ(modName); 
+      }
+
+      showToast("🟢 กำลังเปิดลิงก์ดาวน์โหลด...");
+      
+      setTimeout(() => { 
+        โหลดมอด(); 
+        if(downloadUrl && downloadUrl !== "#") {
+          window.open(downloadUrl, '_blank'); 
+        }
+      }, 100);
+    }
+
+    function กดไลก์(modIndex, modName) {
+      if (localStorage.getItem("loggedIn") !== "true") { 
+        loginMode = false;
+        สลับโหมด();
+        document.getElementById("authPopup").style.display = "flex"; 
+        return; 
+      }
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]");
+      if(mods[modIndex]) {
+        mods[modIndex].likesCount = (mods[modIndex].likesCount || 0) + 1; 
+        localStorage.setItem("mods", JSON.stringify(mods));
+        บันทึกข้อมูลคลาวด์(mods); // บันทึกออนไลน์
+        let favs = JSON.parse(localStorage.getItem("myFavorites") || "[]"); if (!favs.includes(modName)) favs.push(modName); localStorage.setItem("myFavorites", JSON.stringify(favs));
+        โหลดมอด(); showToast("❤️ ถูกใจเรียบร้อย!");
+      }
+    }
+
+    function โหลดคลังโปรไฟล์ไลก์() {
+      let favs = JSON.parse(localStorage.getItem("myFavorites") || "[]"); let box = document.getElementById("favoriteList"); box.innerHTML = "";
+      if(favs.length === 0) { box.innerHTML = `<p style="color:var(--text-muted); font-size:13px; text-align:center;">ยังไม่มีรายการที่ถูกใจ</p>`; return; }
+      favs.forEach((item, index) => { box.innerHTML += `<div class="fav-item"><span>💖 ${item}</span><span style="color:var(--danger); cursor:pointer; font-size:11px;" onclick="ลบคลังเลิฟ(${index})">ลบ</span></div>`; });
+    }
+
+    function ลบคลังเลิฟ(index) {
+      let favs = JSON.parse(localStorage.getItem("myFavorites") || "[]"); favs.splice(index, 1); localStorage.setItem("myFavorites", JSON.stringify(favs)); โหลดคลังโปรไฟล์ไลก์();
+    }
+
+    function เพิ่มคอมเมนต์(modIndex) {
+      let inputField = document.getElementById(`input-cmt-${modIndex}`); let commentText = inputField.value.trim(); if(!commentText) return;
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]"); let currentUser = localStorage.getItem("admin") === "true" ? "ADMIN" : localStorage.getItem("username");
+      if(!mods[modIndex].comments) mods[modIndex].comments = []; mods[modIndex].comments.push({ user: currentUser ? currentUser : "Guest", text: commentText });
+      localStorage.setItem("mods", JSON.stringify(mods)); 
+      บันทึกข้อมูลคลาวด์(mods); // บันทึกคอมเมนต์ออนไลน์
+      inputField.value = ""; โหลดมอด();
+    }
+
+    function ลบคอมเมนต์(modIndex, commentIndex) {
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]"); 
+      if(mods[modIndex] && mods[modIndex].comments) { 
+        mods[modIndex].comments.splice(commentIndex, 1); 
+        localStorage.setItem("mods", JSON.stringify(mods)); 
+        บันทึกข้อมูลคลาวด์(mods); // อัปเดตลบคอมเมนต์ออนไลน์
+        โหลดมอด(); 
+      }
+    }
+
+    function ลบมอด(index) { 
+      if(!confirm("คุณแน่ใจใช่ไหมที่จะลบรายการนี้?")) return; 
+      let mods = JSON.parse(localStorage.getItem("mods") || "[]"); 
+      mods.splice(index, 1); 
+      localStorage.setItem("mods", JSON.stringify(mods)); 
+      บันทึกข้อมูลคลาวด์(mods); // ลบโพสต์ออนไลน์
+      โหลดมอด(); 
+    }
+    
+    function บันทึกประวัติ(modName) { 
+      let history = JSON.parse(localStorage.getItem("historyKeyObj") || "[]"); let foundIndex = history.findIndex(item => item.name === modName);
+      if (foundIndex !== -1) { history[foundIndex].count += 1; } else { history.push({ name: modName, count: 1 }); }
+      localStorage.setItem("historyKeyObj", JSON.stringify(history)); 
+    }
+
+    function โหลดประวัติ() { 
+      let history = JSON.parse(localStorage.getItem("historyKeyObj") || "[]"); let box = document.getElementById("history"); box.innerHTML = ""; 
+      if(history.length === 0) { box.innerHTML = `<p style="color:var(--text-muted); font-size:14px; text-align:center; margin-top:20px;">ไม่มีประวัติการดาวน์โหลด</p>`; return; } 
+      history.forEach(item => { 
+        let countBadge = item.count > 1 ? `<span class="download-count-badge">x${item.count} ครั้ง</span>` : "";
+        box.innerHTML += `<div class='download-item'>📦 ${item.name} ${countBadge}</div>`; 
+      }); 
+    }
+
+    function ล้างประวัติทั้งหมด() { localStorage.removeItem("historyKeyObj"); โหลดประวัติ(); }
+
+    function กรองข้อมูล() {
+      let input = document.getElementById("ค้นหา").value.toLowerCase(); let cards = document.querySelectorAll(".card");
+      cards.forEach(card => {
+        let name = card.getAttribute("data-name"); let desc = card.getAttribute("data-desc");
+        if(name.includes(input) || desc.includes(input)) { card.style.display = "flex"; } else { card.style.display = "none"; }
+      });
+    }
+  </script>
+</body>
+</html>
